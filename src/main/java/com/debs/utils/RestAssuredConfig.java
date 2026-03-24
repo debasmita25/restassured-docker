@@ -9,10 +9,10 @@ public class RestAssuredConfig {
     public static void init() {
         RestAssured.baseURI = ConfigReader.getBaseURL();  //to declare base url globally
 
-        RestAssured.filters(
-            new RequestLoggingFilter(),   // to print request details for debugging
-            new ResponseLoggingFilter()  //to print response details for debugging
-        );
+//        RestAssured.filters(
+//            new RequestLoggingFilter(),   // to print request details for debugging
+//            new ResponseLoggingFilter()  //to print response details for debugging
+//        );
 
         RestAssured.requestSpecification = RestAssured   //Sets default headers for ALL requests
                 .given()

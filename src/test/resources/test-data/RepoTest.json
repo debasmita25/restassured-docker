@@ -1,0 +1,13 @@
+[
+  {
+    "createRepo": {
+      "name": "repo_${random}",
+      "description": "Created via test",
+      "private": false
+    },
+    "updateRepo": {
+      "description": "Updated via test",
+      "private": true
+    }
+  }
+]
