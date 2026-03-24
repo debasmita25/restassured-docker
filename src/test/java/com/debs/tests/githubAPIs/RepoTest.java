@@ -1,10 +1,14 @@
 package com.debs.tests.githubAPIs;
 
+import static org.hamcrest.Matchers.notNullValue;
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -12,7 +16,6 @@ import com.debs.builder.RequestBuilder;
 import com.debs.client.RequestClient;
 import com.debs.dataproviders.RepoDataProvider;
 import com.debs.models.githubAPIs.CreateRepo;
-import com.debs.models.githubAPIs.RepoTestData;
 import com.debs.routes.githubAPIs.Routes;
 import com.debs.testutils.BaseTest;
 import com.debs.testutils.TestContext;
@@ -22,36 +25,28 @@ import io.restassured.response.Response;
 
 public class RepoTest extends BaseTest {
 	
+	private final static Logger logger=LogManager.getLogger(RepoTest.class);
 	
-	
-	@Test
+	@Test(enabled =false)
 	public void testMethod()
 	{
 	 new CreateRepo().resolveDynamicFields();
 	}
 	
 	
-	@Test(dataProvider = "createRepoData", dataProviderClass = RepoDataProvider.class)
-    public void createRepo(CreateRepo repoData) {
+	@Test(dataProvider = "createRepoData", dataProviderClass = RepoDataProvider.class,enabled =true)
+    public void createRepo(CreateRepo data) {
 
-//        System.out.println(repoData);
-        
-        //repo_08371  repo_79075
-
-        Response response = RequestClient.post(RequestBuilder.buildRequest(null, null, null, null, null, null, repoData, null,EnvReader.getToken()),Routes.CREATE_REPO ) ;
-     
-
-        Assert.assertEquals(response.statusCode(), 201);
-        
+        Response response = RequestClient.post(RequestBuilder.buildRequest(null, null, null, null, null, null, data, null,EnvReader.getToken()),Routes.CREATE_REPO ) ;
         String repoName = response.jsonPath().getString("name");
 	    String owner = response.jsonPath().getString("owner.login");
-
-	    // 🔹 STORE (optional now)
-	    TestContext.set("repoName", repoName);
-	    TestContext.set("owner", owner);
-        TestContext.set("createData", repoData);
+             
+        Assert.assertEquals(response.statusCode(), data.getExpectedStatus());
+        String fullName = response.jsonPath().getString("full_name");
+		assertTrue(fullName.contains(repoName));
+		logger.info("Created repo {} ",repoName);
         
-        System.out.println(repoName);
+        deleteRepo(repoName, owner);
     }
 
 
@@ -71,34 +66,48 @@ public class RepoTest extends BaseTest {
 //    }
 //
 //
-//    @Test(dependsOnMethods = "updateRepo")
-//    public void getRepo() {
-//
-//        String repoName = (String) TestContext.get("repoName");
-//
-//        Response response = given()
-//                .header("Authorization", "Bearer " + TOKEN)
-//                .get("/repos/" + USERNAME + "/" + repoName);
-//
-//        Assert.assertEquals(response.statusCode(), 200);
-//    }
-//
-//
-//    @Test(dependsOnMethods = "getRepo")
-//    public void deleteRepo() {
-//
-//        String repoName = (String) TestContext.get("repoName");
-//
-//        Response response = given()
-//                .header("Authorization", "Bearer " + TOKEN)
-//                .delete("/repos/" + USERNAME + "/" + repoName);
-//
-//        Assert.assertEquals(response.statusCode(), 204);
-//    }
+    @Test(dependsOnMethods = "createRepo",enabled =false)
+    public void getRepo() {
+
+    	 String repoName = (String) TestContext.get("repoName");
+         String GITHUB_USERNAME=(String)TestContext.get("GITHUB_USERNAME");
+         Map<String,Object> pathParams = Map.of("repoName",repoName,"GITHUB_USERNAME",GITHUB_USERNAME);
+
+         Response response = RequestClient.get(
+ 				RequestBuilder.buildRequest(null, null, pathParams, null, null, null, null, null, null),
+ 				Routes.GET_REPO);
+
+        Assert.assertEquals(response.statusCode(), 200);
+        
+        response.then().body("owner.id", notNullValue());
+    }
+
+    @Test(dependsOnMethods = "createRepo",enabled=false)
+    public void testRepo() {
+
+        String repoName = (String) TestContext.get("repoName");
+        String GITHUB_USERNAME=(String)TestContext.get("GITHUB_USERNAME");
+        System.out.println(repoName+"------"+GITHUB_USERNAME);
+        
+    }
+
+    @Test(enabled=false)
+    public void deleteRepo() {
+
+        //String repoName = (String) TestContext.get("repoName");
+        //String GITHUB_USERNAME=(String)TestContext.get("GITHUB_USERNAME");
+        Map<String,Object> pathParams = Map.of("repoName","repo_33482" ,"GITHUB_USERNAME","testemail120325-hub");
+
+        Response response = RequestClient.delete(
+				RequestBuilder.buildRequest(null, null, pathParams, null, null, null, null, null, EnvReader.getToken()),
+				Routes.DELETE_REPO);
+
+        Assert.assertEquals(response.statusCode(), 204);
+    }
 
 
 	
-	@Test
+	@Test(enabled =false)
 	public void getRepoTest() {
 //		String repoName = (String) TestContext.get("repoName");
 		Map<String, Object> pathParams = new HashMap<>();

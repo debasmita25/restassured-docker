@@ -7,11 +7,12 @@ import lombok.Data;
 
 @Data
 public class UpdateRepo {
+	private String testName;
 	private String description;
 
 	@JsonProperty("private")
 	private boolean isPrivate;
-	
+	private int expectedStatus;
 
 	public void resolveDynamicFields() {
 

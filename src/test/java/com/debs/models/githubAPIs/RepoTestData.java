@@ -1,13 +1,13 @@
 package com.debs.models.githubAPIs;
 
+import java.util.List;
+
 import lombok.Data;
 
 @Data
 public class RepoTestData {
 
-	private CreateRepo createRepo;
-	private UpdateRepo updateRepo;
+	private List<CreateRepo> createRepo;
+	private List<UpdateRepo> updateRepo;
 
 }
-
-

@@ -1,0 +1,32 @@
+{
+  "createRepo": [
+    {
+	  "testName": "valid repo creation1",
+      "name": "repo_${random}",
+      "description": "Created via test 1",
+      "private": false,
+	  "expectedStatus": 201
+    },
+    {
+	  "testName": "valid repo creation2",
+      "name": "repo_${random}",
+      "description": "Created via test 2",
+      "private": false,
+	  "expectedStatus": 201
+    }
+  ],
+  "updateRepo": [
+    {
+	  "testName": "valid repo updation1",
+      "description": "Updated via test 1",
+      "private": true,
+	  "expectedStatus": 200
+    },
+    {
+	  "testName": "valid repo updation2",
+      "description": "Updated via test 2",
+      "private": false,
+	  "expectedStatus": 200
+    }
+  ]
+}
